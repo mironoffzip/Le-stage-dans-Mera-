@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Sensor WebSocket Client</title>
+</head>
+<body>
+    <h1>Данные датчиков</h1>
+    <p>sensor_1: <span id="sensor_1">-</span></p>
+    <p>sensor_2: <span id="sensor_2">-</span></p>
+
+    <script>
+        // Создаем подключение к серверу
+        const socket = new WebSocket('ws://localhost:8765');
+
+        // Событие при успешном открытии соединения
+        socket.addEventListener('open', (event) => {
+            console.log('Соединение установлено!');
+        });
+
+        // Получение сообщения от сервера
+        socket.addEventListener('message', (event) => {
+            const message = JSON.parse(event.data);
+            const el = document.getElementById(message.chartId);
+            if (el) {
+                el.textContent = message.data.join(', ');
+            }
+        });
+
+        // Обработка ошибки
+        socket.addEventListener('error', (error) => {
+            console.error('Ошибка WebSocket:', error);
+        });
+
+        // Событие при закрытии соединения
+        socket.addEventListener('close', (event) => {
+            if (event.wasClean) {
+                console.log(`Соединение закрыто чисто, код=${event.code}, причина=${event.reason}`);
+            } else {
+                console.error('Обрыв соединения');
+            }
+        });
+    </script>
+</body>
+</html>
